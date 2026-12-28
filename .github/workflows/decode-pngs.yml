@@ -1,0 +1,32 @@
+name: Decode PNG Assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/decode-pngs.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Decode PNGs and clean up
+        run: |
+          mkdir -p screenshots
+          base64 -d tty-starforce-title.png.b64 > tty-starforce-title.png
+          base64 -d tty-starforce-preview.png.b64 > tty-starforce-preview.png
+          base64 -d tty-starforce-crt.png.b64 > tty-starforce-crt.png
+          base64 -d screenshots/highscore-zeta.png.b64 > screenshots/highscore-zeta.png
+          rm -f tty-starforce-title.png.b64 tty-starforce-preview.png.b64 tty-starforce-crt.png.b64 screenshots/highscore-zeta.png.b64 .github/workflows/decode-pngs.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add tty-starforce-title.png tty-starforce-preview.png tty-starforce-crt.png screenshots/highscore-zeta.png
+          git rm -f tty-starforce-title.png.b64 tty-starforce-preview.png.b64 tty-starforce-crt.png.b64 screenshots/highscore-zeta.png.b64 .github/workflows/decode-pngs.yml || true
+          git commit -m "chore: decode v1.1.0 PNG previews and high-score screenshot"
+          git push origin main
